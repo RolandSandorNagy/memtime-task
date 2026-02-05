@@ -40,3 +40,10 @@ export const updateTimeEntry = (
     method: 'PUT',
     body: JSON.stringify(payload),
   })
+
+export const deleteTimeEntry = (
+  id: number
+) =>
+  apiFetch<{ message: string }>(`/time-entries/${id}`, {
+    method: 'DELETE'
+  })

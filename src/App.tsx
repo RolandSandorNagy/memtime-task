@@ -52,6 +52,7 @@ export default function App() {
             selectedTaskId={selectedTaskId}
             selectedEntryId={selectedEntryId}
             onSaved={() => setSelectedEntryId(null)}
+            onDeleted={() => setSelectedEntryId(null)}
           />
           <TimeEntriesTable
             selectedTaskId={selectedTaskId}

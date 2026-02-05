@@ -150,6 +150,12 @@ h2 {
   color: white;
 }
 
+.btnDanger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: white;
+}
+
 .btnPrimary:hover {
   background: var(--primary-600);
   border-color: var(--primary-600);
