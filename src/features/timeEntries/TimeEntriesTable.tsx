@@ -1,3 +1,4 @@
+//TimeEntriesTable.tsx
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getTimeEntries } from '../../api/endpoints'
@@ -5,6 +6,7 @@ import type { TimeEntry } from '../../api/types'
 import Pagination from '../../components/Pagination'
 import Loader from '../../components/Loader'
 import ErrorMessage from '../../components/ErrorMessage'
+import { useDeleteTimeEntry } from './useDeleteTimeEntry'
 
 const PAGE_SIZE = 3
 
@@ -34,6 +36,8 @@ export default function TimeEntriesTable({
   onClearTaskFilter: () => void
 }) {
   const [offset, setOffset] = useState(0)
+
+  const deleteMutation = useDeleteTimeEntry()
 
   const q = useQuery<TimeEntry[], Error>({
     queryKey: ['timeEntries', { offset, limit: PAGE_SIZE }],
@@ -95,7 +99,7 @@ export default function TimeEntriesTable({
           <table>
             <thead>
               <tr>
-                {['ID', 'Task ID', 'Comment', 'Start', 'End', 'Created At', 'Duration'].map((h) => (
+                {['ID', 'Task ID', 'Comment', 'Start', 'End', 'Created At', 'Duration', ''].map((h) => (
                   <th key={h}>{h}</th>
                 ))}
               </tr>
@@ -114,6 +118,19 @@ export default function TimeEntriesTable({
                   <td>{formatDate(e.end)}</td>
                   <td>{formatDate(e.createdAt)}</td>
                   <td>{formatDuration(e.start, e.end)}</td>
+                  <td>
+                    <button
+                      className="btn btnDanger"
+                      onClick={(ev) => {
+                        ev.stopPropagation()
+                        if (confirm('Delete this entry?')) {
+                          deleteMutation.mutate(e.id)
+                        }
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>

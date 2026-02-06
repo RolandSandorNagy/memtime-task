@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { createTimeEntry, getTimeEntryById, updateTimeEntry, deleteTimeEntry } from '../../api/endpoints'
+import { createTimeEntry, getTimeEntryById, updateTimeEntry } from '../../api/endpoints'
+import { useDeleteTimeEntry } from './useDeleteTimeEntry'
+
 
 type Mode = 'create' | 'update'
 
@@ -159,31 +161,7 @@ export default function TimeEntryForm({
     },
   })
 
-  const deleteMutation = useMutation({
-    mutationFn: async () => {
-      setMessage(null)
-      setError(null)
-
-      const entryIdNum = Number(entryId)
-      if (!Number.isFinite(entryIdNum) || entryIdNum <= 0) throw new Error('entryId must be a positive number.')
-
-      return deleteTimeEntry(entryIdNum)
-    },
-    onSuccess: (res) => {
-      setError(null)
-      setMessage(res.message)
-      // refresh list
-      qc.invalidateQueries({ queryKey: ['timeEntries'] })
-      // reset form state after delete
-      setEntryId('')
-      setMode('create')
-      onDeleted()
-    },
-    onError: (e: unknown) => {
-      setMessage(null)
-      setError(e instanceof Error ? e.message : 'Failed to delete time entry.')
-    },
-  })
+  const deleteMutation = useDeleteTimeEntry()
 
   const duration = useMemo(() => durationPreview(startLocal, endLocal), [startLocal, endLocal])
 
@@ -273,16 +251,38 @@ export default function TimeEntryForm({
               Clear
             </button>
           </div>
-          {mode === 'create' || isNaN(Number(entryId)) ? '' :
+          {mode !== 'create' && Number.isFinite(Number(entryId)) && Number(entryId) > 0 ? (
             <button
               className="btn btnDanger"
-              onClick={() => {if (confirm(`Delete time entry #${entryId}?`)) deleteMutation.mutate()}}
+              onClick={() => {
+                const id = Number(entryId)
+                if (!Number.isFinite(id) || id <= 0) return
+
+                if (!confirm(`Delete time entry #${id}?`)) return
+
+                setMessage(null)
+                setError(null)
+
+                deleteMutation.mutate(id, {
+                  onSuccess: (res) => {
+                    setError(null)
+                    setMessage(res.message)
+                    setEntryId('')
+                    setMode('create')
+                    onDeleted()
+                  },
+                  onError: (e) => {
+                    setMessage(null)
+                    setError(e instanceof Error ? e.message : 'Failed to delete time entry.')
+                  },
+                })
+              }}
               disabled={busy}
               type="button"
             >
-              Delete Time Entry
+              {deleteMutation.isPending ? 'Deleting…' : 'Delete Time Entry'}
             </button>
-          }
+          ) : null}
 
         </div>
 
